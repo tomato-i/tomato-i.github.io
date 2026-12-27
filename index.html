@@ -32,7 +32,6 @@ input{font:inherit;width:100%;margin:4px 0;padding:9px;border-radius:10px;border
 <div class="row"><button id="save" hidden>사진 저장</button></div>
 <h3>모은 영수증</h3><ul id="list"></ul>
 <details><summary>전체 곡 보기</summary><p id="songs"></p></details>
-<details><summary>곡 추가하기</summary><input id="t" placeholder="노래 제목"><input id="m" placeholder="새해 한마디"><button id="add">저장</button> <span id="ok"></span></details>
 <p>Instagram @ming.deulle</p></main>
 <script>
 const $=id=>document.getElementById(id);
@@ -59,7 +58,7 @@ const base=[
 ['사랑하고 싶게 돼','MeloMance','무심했던 하루에 설렘이 스며들 거예요.'],
 ['좋은 날','MeloMance','미뤄둔 일을 시작하기 딱 좋은 날이 올 거예요.'],
 ['다시 사랑할 수 있게','MeloMance','지난 일은 가볍게 두고 새 마음을 맞이해요.']];
-let mine=load('mine'),got=load('got'),last,n=0;
+let mine=[],got=load('got'),last,n=0;
 function list(){$('list').replaceChildren(...got.map(g=>{const li=document.createElement('li'),b=document.createElement('button');b.textContent=g[0]+' — '+g[2];b.style.cssText='width:100%;border-radius:12px';b.onclick=()=>{show(g);$('out').scrollIntoView({behavior:'smooth'})};li.style.cssText='border:0;padding:0;background:none';li.append(b);return li}))}
 function show(s){last=s;$('meta').textContent=s[3]||'2027 MELODY';$('song').textContent=s[0];$('album').textContent=s[1];$('msg').textContent=s[2];$('out').hidden=false;const p=$('paper');p.classList.remove('go');void p.offsetWidth;p.classList.add('go')}
 $('draw').onclick=()=>{
@@ -67,7 +66,6 @@ const all=base.concat(mine);let s;do{s=all[Math.random()*all.length|0]}while(las
 const no=String(Math.random()*10000|0).padStart(4,'0');
 s=[s[0],s[1],s[2],new Date().toLocaleDateString('ko-KR')+' · No.'+no];show(s);
 got=[s,...got.filter(g=>g[0]!==s[0])];store('got',got);list();$('draw').textContent='DRAW'};
-$('add').onclick=()=>{const t=$('t').value.trim(),m=$('m').value.trim();if(!t||!m)return;mine.push([t,'MeloMance',m]);store('mine',mine);$('t').value=$('m').value='';$('ok').textContent='추가됐어요';songs()};
 function songs(){$('songs').textContent=base.concat(mine).map(s=>s[0]).join(' · ')}songs();
 list();
 (async()=>{let d=window.claude&&await claude.use('downloads');
