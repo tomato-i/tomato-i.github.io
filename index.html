@@ -1,0 +1,82 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>DRAW YOUR MELODY</title>
+<meta name="claude:search" content="DRAW 버튼을 누르면 멜로망스 노래와 새해 한마디가 영수증으로 출력되는 팬메이드 뽑기 사이트. 민들레빛 기계, 모은 영수증, 곡 추가, 사진 저장을 지원한다. New Year song fortune receipt, gacha, omikuji.">
+<style>
+:root{color-scheme:light;--bg:#fffdf5;--fg:#2b2a26;--sub:#77736a;--acc:#ffd24a;--acc2:#f2a900;--card:#fff;--line:#e8e2d0}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#191813;--fg:#f4f0e4;--sub:#aaa595;--card:#24221b;--line:#3b382c}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#191813;--fg:#f4f0e4;--sub:#aaa595;--card:#24221b;--line:#3b382c}
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(circle at 50% 180px,#ffd24a55,transparent 320px),var(--bg);color:var(--fg);font-family:'Gowun Dodum',sans-serif;text-align:center}
+main{max-width:380px;margin:auto;padding:24px 16px}
+h1{font-size:25px;letter-spacing:3px;margin:8px 0}p{color:var(--sub);margin:4px 0}
+.machine{background:linear-gradient(#ffe489,var(--acc2));border-radius:40px 40px 22px 22px;padding:28px 20px 16px;margin-top:20px;box-shadow:inset 0 6px 14px #fff9,0 12px 30px #f2a90044}
+button{font:inherit;border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:99px;padding:10px 18px;cursor:pointer}
+#draw{font-size:20px;letter-spacing:4px;padding:14px 40px;background:#fff;color:#2b2a26}
+.slot{height:10px;background:#3a2f10;border-radius:9px;margin-top:18px}
+#out{width:280px;margin:-6px auto 0;overflow:hidden}
+#paper{background:#fff;color:#111;padding:22px 18px;font-family:'Courier Prime',monospace;font-size:13px;line-height:1.6;box-shadow:0 8px 18px #0002}
+#paper.go{animation:p 1.8s steps(22)}@keyframes p{from{transform:translateY(-100%)}}
+hr{border:0;border-top:1px dashed #999;margin:10px 0}
+#song{font-size:21px;font-weight:700}
+.bar{height:36px;margin:8px 20px;background:repeating-linear-gradient(90deg,#111 0 2px,#fff 2px 4px,#111 4px 7px,#fff 7px 9px,#111 9px 10px,#fff 10px 13px)}
+.row{display:flex;gap:8px;justify-content:center;margin:14px 0;flex-wrap:wrap}
+ul{list-style:none;padding:0}li{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px;margin:6px 0;font-size:14px}
+input{font:inherit;width:100%;margin:4px 0;padding:9px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--fg)}
+[hidden]{display:none!important}
+</style>
+<link href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&family=Gowun+Dodum&display=swap" rel="stylesheet"></head><body><main>
+<h1>DRAW YOUR MELODY</h1><p>2027년, 나에게 올 멜로망스 노래는?</p>
+<div class="machine"><button id="draw">DRAW</button><div class="slot"></div></div>
+<div id="out" hidden><div id="paper">
+<b>DRAW YOUR MELODY</b><br>2027 NEW YEAR RECEIPT<br><span id="meta"></span><hr>
+<div id="song"></div><div id="album"></div><hr><div id="msg"></div><hr>MeloMance fan-made<div class="bar"></div>@ming.deulle</div></div>
+<div class="row"><button id="save" hidden>사진 저장</button></div>
+<h3>모은 영수증</h3><ul id="list"></ul>
+<details><summary>전체 곡 보기</summary><p id="songs"></p></details>
+<details><summary>곡 추가하기</summary><input id="t" placeholder="노래 제목"><input id="m" placeholder="새해 한마디"><button id="add">저장</button> <span id="ok"></span></details>
+<p>Instagram @ming.deulle</p></main>
+<script>
+const $=id=>document.getElementById(id);
+const load=(k)=>{try{return JSON.parse(localStorage.getItem(k))||[]}catch(e){return[]}};
+const store=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const base=[
+['선물','EP Moonlight','올해는 뜻밖의 좋은 일이 선물처럼 찾아올 거예요.'],
+['동화','EP The Fairy Tale','바라던 장면이 현실이 되는 한 해가 될 거예요.'],
+['인사','Single','반가운 새 인연에게 먼저 웃어 보세요.'],
+['고백','Single','마음에 담아둔 말, 올해는 꺼내도 좋아요.'],
+['짙어져','옐로우 OST','꾸준히 해온 일이 점점 선명해질 거예요.'],
+['사랑인가 봐','사내맞선 OST','설레는 일이 생각보다 가까이에 있어요.'],
+['부끄럼','MeloMance','조금 쑥스러워도 한 걸음 내디뎌 봐요.'],
+['취중고백','김민석(멜로망스) Single','미뤄둔 진심을 맨정신에도 전할 용기가 생길 거예요.'],
+['찬란한 하루','MeloMance','평범한 하루가 유난히 반짝이는 순간이 올 거예요.'],
+['축제','MeloMance','올해는 함께 웃을 일이 축제처럼 가득할 거예요.'],
+['욕심','MeloMance','좀 더 욕심내도 괜찮은 해예요. 원하는 것을 분명히 말해 봐요.'],
+['우리의 이야기','MeloMance','소중한 사람과 오래 기억할 장면이 생길 거예요.'],
+['초대','MeloMance','기다리던 자리에서 반가운 초대장이 도착할 거예요.'],
+['Happy Song','MeloMance','작은 일에도 크게 웃는 날이 많아질 거예요.'],
+['우리 잠깐 쉬어갈래요','MeloMance','잠깐 쉬어가도 늦지 않아요. 나를 먼저 챙겨요.'],
+['입맞춤','MeloMance','마음이 두근거리는 순간이 찾아올 거예요.']];
+let mine=load('mine'),got=load('got'),last,n=0;
+function list(){$('list').replaceChildren(...got.map(g=>{const li=document.createElement('li'),b=document.createElement('button');b.textContent=g[0]+' — '+g[2];b.style.cssText='width:100%;border-radius:12px';b.onclick=()=>{show(g);$('out').scrollIntoView({behavior:'smooth'})};li.style.cssText='border:0;padding:0;background:none';li.append(b);return li}))}
+function show(s){last=s;$('meta').textContent=s[3]||'2027 MELODY';$('song').textContent=s[0];$('album').textContent=s[1];$('msg').textContent=s[2];$('out').hidden=false;const p=$('paper');p.classList.remove('go');void p.offsetWidth;p.classList.add('go')}
+$('draw').onclick=()=>{
+const all=base.concat(mine);let s;do{s=all[Math.random()*all.length|0]}while(last&&s[0]===last[0]);
+const no=String(Math.random()*10000|0).padStart(4,'0');
+s=[s[0],s[1],s[2],new Date().toLocaleDateString('ko-KR')+' · No.'+no];show(s);
+got=[s,...got.filter(g=>g[0]!==s[0])];store('got',got);list();$('draw').textContent='AGAIN'};
+$('add').onclick=()=>{const t=$('t').value.trim(),m=$('m').value.trim();if(!t||!m)return;mine.push([t,'MeloMance',m]);store('mine',mine);$('t').value=$('m').value='';$('ok').textContent='추가됐어요';songs()};
+function songs(){$('songs').textContent=base.concat(mine).map(s=>s[0]).join(' · ')}songs();
+list();
+(async()=>{let d=window.claude&&await claude.use('downloads');
+if(!d){if(window.claude)return;d={save:async({filename,data})=>{const f=new File([data],filename,{type:'image/png'});
+if(navigator.canShare&&navigator.canShare({files:[f]}))return navigator.share({files:[f]});
+const a=document.createElement('a');a.href=URL.createObjectURL(data);a.download=filename;a.click()}}}$('save').hidden=false;
+$('save').onclick=()=>{const c=document.createElement('canvas');c.width=600;c.height=800;const x=c.getContext('2d');
+x.fillStyle='#fff';x.fillRect(0,0,600,800);x.fillStyle='#111';x.textAlign='center';
+const w=(t,y,size=26)=>{x.font=size+'px "Gowun Dodum",monospace';let l='';for(const ch of t){if(x.measureText(l+ch).width>500){x.fillText(l,300,y);y+=size*1.5;l=''}l+=ch}x.fillText(l,300,y)};
+w('DRAW YOUR MELODY',80,36);w('2027 NEW YEAR RECEIPT',130);w($('meta').textContent,170,22);w('- - - - - - - - - - - - - -',220);
+w(last[0],300,48);w(last[1],350,24);w('- - - - - - - - - - - - - -',400);w(last[2],460,30);w('MeloMance fan-made',600,22);
+for(let i=120;i<480;i+=12)x.fillRect(i,630,i%36?4:8,70);w('@ming.deulle',750);
+c.toBlob(b=>d.save({filename:'melomance-receipt.png',data:b}).catch(()=>{}))}})();
+</script></body></html>
